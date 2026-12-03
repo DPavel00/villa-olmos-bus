@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bus Villa Olmos</title>
+<meta name="theme-color" content="#1f5fa8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bus Villa Olmos">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#14202e;--mut:#5d6b7a;--acc:#1f5fa8;--acc2:#e8f0fa;--line:#dde3ea;--warn:#b45309}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1620;--card:#18222f;--ink:#e8eef5;--mut:#93a1b1;--acc:#6aa8f0;--acc2:#1d2e44;--line:#2a3747;--warn:#f0b35a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+main{max-width:520px;margin:0 auto}
+h1{font-size:20px;margin:4px 0 2px}
+.sub{color:var(--mut);font-size:14px;margin-bottom:12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--line);padding:4px;border-radius:14px;margin-bottom:10px}
+.seg button{border:0;background:transparent;color:var(--ink);font-weight:600;font-size:15px;font-family:inherit;padding:12px 6px;border-radius:11px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--acc);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.seg small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.days{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.days button{border:1px solid var(--line);background:var(--card);color:var(--mut);font-weight:500;font-size:13px;font-family:inherit;padding:6px 11px;border-radius:99px;cursor:pointer}
+.days button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.next{background:var(--card);border-radius:18px;padding:18px;margin-bottom:12px;border:1px solid var(--line)}
+.next .lab{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.big{display:flex;align-items:baseline;gap:12px;margin:6px 0 2px}
+.big .time{font-size:46px;font-weight:700;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.big .in{font-size:18px;color:var(--acc);font-weight:600}
+.chip{display:inline-block;min-width:38px;text-align:center;font-weight:700;font-size:13px;background:var(--acc2);color:var(--acc);padding:3px 8px;border-radius:8px}
+.det{margin-top:8px;color:var(--mut);font-size:14px}
+.warn{color:var(--warn)}
+h2{font-size:14px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin:16px 4px 6px}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px}
+.row .t{font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;min-width:56px}
+.row .d{flex:1;font-size:13px;color:var(--mut)}
+.row .m{font-size:13px;color:var(--acc);font-weight:600;white-space:nowrap}
+.row.past{opacity:.45}
+.row.now{border-color:var(--acc)}
+.more{width:100%;border:1px solid var(--line);background:var(--card);color:var(--acc);font-weight:600;font-size:14px;font-family:inherit;padding:11px;border-radius:12px;cursor:pointer;margin:4px 0 10px}
+.foot{color:var(--mut);font-size:12px;margin-top:14px}
+.empty{text-align:center;color:var(--mut);padding:8px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Ómnibus · Villa Olmos</h1>
+<div class="sub" id="sub"></div>
+<div class="seg" role="group" aria-label="Sentido">
+  <button id="bp" aria-pressed="true">→ Pando<small>sentido Montevideo</small></button>
+  <button id="be" aria-pressed="false">→ Empalme Olmos<small>sentido contrario</small></button>
+</div>
+<div class="days" id="days" role="group" aria-label="Tipo de día"></div>
+<div id="next"></div>
+<h2 id="h-up">Siguientes</h2>
+<div id="up"></div>
+<button class="more" id="more">Ver todos los horarios del día</button>
+<div id="all" hidden></div>
+<p class="foot">Horarios teóricos de Rutas del Norte (invierno 2026), a su paso por Villa Olmos. Pueden variar unos minutos y la empresa suele cambiarlos a fin de año. Confirmar en rutasdelnorte.com.uy/horarios.</p>
+</main>
+<script>
+const DATA={"pando":{"lv":[{"l":"R16","t":"07:00","a":"07:20"},{"l":"R10","t":"07:15","a":"07:35"},{"l":"R16","t":"08:03","a":"08:35"},{"l":"R10","t":"08:05","a":"08:35"},{"l":"R10","t":"08:20","a":"08:45"},{"l":"R25","t":"08:45","a":"09:00","n":"Expreso: no entra a Empalme Olmos"},{"l":"R10","t":"09:15","a":"09:35"},{"l":"R15","t":"10:05","a":"10:30"},{"l":"R11","t":"10:25","a":"10:40"},{"l":"R11","t":"11:15","a":"11:40"},{"l":"R25","t":"11:45","a":"12:05","n":"Expreso: no entra a Empalme Olmos"},{"l":"R16","t":"12:25","a":"12:40"},{"l":"R10","t":"12:30","a":"12:55"},{"l":"R11","t":"13:10","a":"13:30"},{"l":"R10","t":"13:20","a":"13:40"},{"l":"R11","t":"13:50","a":"14:15"},{"l":"R10","t":"14:35","a":"15:00"},{"l":"R15","t":"15:50","a":"16:15"},{"l":"R11","t":"16:15","a":"16:30"},{"l":"R11","t":"17:35","a":"18:00"},{"l":"R11","t":"18:20","a":"18:45"},{"l":"R18","t":"18:20","a":"18:40"},{"l":"R14","t":"19:00","a":"19:15"},{"l":"R10","t":"19:25","a":"19:45"},{"l":"R10","t":"20:10","a":"20:35"},{"l":"R10","t":"20:30","a":"20:45"},{"l":"R10","t":"21:15","a":"21:40"},{"l":"R11","t":"22:10","a":"22:30"},{"l":"R11","t":"23:05","a":"23:30"}],"sa":[{"l":"R10","t":"07:10","a":"07:35"},{"l":"R10","t":"08:15","a":"08:40"},{"l":"R10","t":"09:15","a":"09:35"},{"l":"R11","t":"10:15","a":"10:40"},{"l":"R11","t":"11:15","a":"11:45"},{"l":"R10","t":"12:20","a":"12:45"},{"l":"R10","t":"13:15","a":"13:40"},{"l":"R10","t":"14:20","a":"14:45"},{"l":"R12","t":"15:10","a":"15:35"},{"l":"R11","t":"15:20","a":"15:45"},{"l":"R11","t":"16:20","a":"16:45"},{"l":"R10","t":"17:15","a":"17:40"},{"l":"R11","t":"18:15","a":"18:35"},{"l":"R10","t":"19:20","a":"19:40"},{"l":"R10","t":"20:20","a":"20:40"},{"l":"R10","t":"21:15","a":"21:35"},{"l":"R11","t":"22:10","a":"22:30"},{"l":"R11","t":"23:10","a":"23:30"}],"do":[{"l":"R10","t":"07:10","a":"07:30"},{"l":"R10","t":"09:10","a":"09:35"},{"l":"R11","t":"11:15","a":"11:35"},{"l":"R10","t":"12:10","a":"12:35"},{"l":"R10","t":"13:10","a":"13:35"},{"l":"R10","t":"14:10","a":"14:35"},{"l":"R12","t":"15:20","a":"15:45"},{"l":"R11","t":"16:05","a":"16:30"},{"l":"R10","t":"17:15","a":"17:40"},{"l":"R11","t":"18:15","a":"18:35"},{"l":"R10","t":"19:15","a":"19:40"},{"l":"R10","t":"20:15","a":"20:35"},{"l":"R10","t":"21:15","a":"21:40"},{"l":"R11","t":"23:05","a":"23:30"}],"fe":[{"l":"R10","t":"08:10","a":"08:25"},{"l":"R10","t":"13:15","a":"13:35"},{"l":"R11","t":"16:20","a":"16:30"},{"l":"R10","t":"21:05","a":"21:25"}]},"emp":{"lv":[{"l":"R11","t":"06:00","a":"06:10","p":"Viviendas","c":"Salinas (ruta 87 y achiras) 06:50"},{"l":"R14","t":"06:55","a":"07:05","p":"Ruta 82"},{"l":"R11","t":"07:10","a":"07:15","p":"Viviendas","c":"Salinas (ruta 87 y achiras) 08:00"},{"l":"R11","t":"08:00","a":"08:10","p":"Viviendas","c":"Salinas (ruta 87 y achiras) 08:50"},{"l":"R15","t":"09:00","a":"09:10","p":"Viviendas","c":"Cañada grande 09:20"},{"l":"R10","t":"09:05","a":"09:15","p":"Viviendas","c":"Peaje 09:57"},{"l":"R10","t":"09:05","a":"10:15","p":"Viviendas","c":"Peaje 10:52","w":1},{"l":"R25","t":"09:40","a":"09:55","p":"Viviendas","c":"Parque del plata 10:50"},{"l":"R11","t":"11:10","a":"11:20","p":"Viviendas","c":"Salinas (ruta 87 y achiras) 12:05"},{"l":"R10","t":"11:50","a":"12:00","p":"Viviendas","c":"Peaje 12:42"},{"l":"R11","t":"12:10","a":"12:15","p":"Viviendas","c":"Salinas (ruta 87 y achiras) 12:55"},{"l":"R12","t":"12:37","a":"12:50","p":"Azulejos","c":"Ancap pinamar 13:25"},{"l":"R11","t":"13:15","a":"13:30","p":"Viviendas","c":"Salinas (ruta 87 y achiras) 14:10"},{"l":"R12","t":"14:07","a":"14:20","p":"Azulejos","c":"Salinas (obelisco) 14:45"},{"l":"R15","t":"14:20","a":"14:35","p":"Viviendas","c":"Cañada grande 14:45"},{"l":"R10","t":"14:55","a":"15:05","p":"Viviendas","c":"Peaje 15:47"},{"l":"R11","t":"15:45","a":"15:50","p":"Viviendas","c":"Salinas (ruta 87 y achiras) 16:40"},{"l":"R10","t":"16:20","a":"16:30","p":"Viviendas","c":"Peaje 17:12"},{"l":"R10","t":"17:10","a":"17:20","p":"Viviendas","c":"Peaje 18:02"},{"l":"R14","t":"18:00","a":"18:30","p":"Ruta 8"},{"l":"R11","t":"18:10","a":"18:20","p":"Viviendas","c":"Salinas (ruta 87 y achiras) 19:05"},{"l":"R18","t":"18:33","a":"18:42","p":"Viviendas"},{"l":"R11","t":"18:55","a":"19:05","p":"Viviendas","c":"Salinas (ruta 87 y achiras) 19:50"},{"l":"R11","t":"19:20","a":"19:30","p":"Viviendas","c":"Salinas (ruta 87 y achiras) 20:10"},{"l":"R11","t":"20:10","a":"20:20","p":"Viviendas","c":"Salinas (ruta 87 y achiras) 20:55"},{"l":"R10","t":"21:10","a":"21:15","p":"Viviendas","c":"Peaje 21:52"},{"l":"R10","t":"22:10","a":"22:15","p":"Viviendas","c":"Peaje 22:47"},{"l":"R10","t":"23:05","a":"23:15","p":"Viviendas","c":"Salinas (ruta 87 y achiras) 23:30"}],"sa":[{"l":"R11","t":"06:05","a":"06:15","p":"Viviendas","c":"Salinas (ruta 87 y achiras) 06:50"},{"l":"R11","t":"07:05","a":"07:15","p":"Viviendas","c":"Salinas (ruta 87 y achiras) 07:55"},{"l":"R11","t":"08:00","a":"08:15","p":"Viviendas","c":"Salinas (ruta 87 y achiras) 08:55"},{"l":"R10","t":"09:10","a":"09:15","p":"Viviendas","c":"Peaje 09:53"},{"l":"R10","t":"10:10","a":"10:15","p":"Viviendas","c":"Peaje 10:53"},{"l":"R11","t":"11:10","a":"11:20","p":"Viviendas","c":"Salinas (ruta 87 y achiras) 11:55"},{"l":"R11","t":"12:10","a":"12:20","p":"Viviendas","c":"Salinas (ruta 87 y achiras) 12:55"},{"l":"R11","t":"13:10","a":"13:20","p":"Viviendas","c":"Salinas (ruta 87 y achiras) 14:00"},{"l":"R12","t":"14:10","a":"14:20","p":"Azulejos","c":"Ancap pinamar 14:55"},{"l":"R10","t":"15:10","a":"15:15","p":"Viviendas","c":"Peaje 15:58"},{"l":"R11","t":"16:10","a":"16:20","p":"Viviendas","c":"Salinas (ruta 87 y achiras) 16:55"},{"l":"R10","t":"17:10","a":"17:15","p":"Viviendas","c":"Peaje 17:53"},{"l":"R11","t":"18:10","a":"18:20","p":"Viviendas","c":"Salinas (ruta 87 y achiras) 18:55"},{"l":"R11","t":"19:10","a":"19:20","p":"Viviendas","c":"Salinas (ruta 87 y achiras) 19:55"},{"l":"R11","t":"20:10","a":"20:20","p":"Tanque de ose","c":"Salinas (ruta 87 y achiras) 20:55"},{"l":"R10","t":"21:05","a":"21:15","p":"Viviendas","c":"Peaje 21:52"},{"l":"R10","t":"22:10","a":"22:20","p":"Viviendas","c":"Peaje 22:58"}],"do":[{"l":"R11","t":"06:05","a":"06:15","p":"Viviendas","c":"Salinas (ruta 87 y achiras) 06:50"},{"l":"R11","t":"08:05","a":"08:15","p":"Viviendas","c":"Salinas (ruta 87 y achiras) 08:50"},{"l":"R10","t":"10:10","a":"10:15","p":"Viviendas","c":"Peaje 10:53"},{"l":"R11","t":"11:05","a":"11:15","p":"Viviendas","c":"Salinas (ruta 87 y achiras) 11:50"},{"l":"R11","t":"12:05","a":"12:15","p":"Viviendas","c":"Salinas (ruta 87 y achiras) 12:55"},{"l":"R11","t":"13:05","a":"13:15","p":"Viviendas","c":"Salinas (ruta 87 y achiras) 13:50"},{"l":"R12","t":"14:10","a":"14:15","p":"Azulejos","c":"Salinas (obelisco) 14:50"},{"l":"R10","t":"15:10","a":"15:15","p":"Viviendas","c":"Peaje 15:42"},{"l":"R11","t":"16:05","a":"16:15","p":"Viviendas","c":"Salinas (ruta 87 y achiras) 16:55"},{"l":"R10","t":"17:05","a":"17:15","p":"Viviendas","c":"Peaje 17:52"},{"l":"R11","t":"18:05","a":"18:15","p":"Viviendas","c":"Salinas (ruta 87 y achiras) 18:55"},{"l":"R11","t":"19:05","a":"19:15","p":"Viviendas","c":"Salinas (ruta 87 y achiras) 19:55"},{"l":"R11","t":"20:05","a":"20:15","p":"Viviendas","c":"Salinas (ruta 87 y achiras) 20:55"},{"l":"R10","t":"22:10","a":"22:15","p":"Viviendas","c":"Peaje 22:43"}],"fe":[{"l":"R11","t":"07:05","a":"07:15","p":"Viviendas","c":"Salinas (ruta 87 y achiras) 07:45"},{"l":"R11","t":"12:05","a":"12:15","p":"Viviendas","c":"Salinas (ruta 87 y achiras) 12:45"},{"l":"R10","t":"15:05","a":"15:15","p":"Viviendas","c":"Ancap pinamar 15:45"},{"l":"R11","t":"20:05","a":"20:20","p":"Viviendas","c":"Salinas (ruta 87 y achiras) 20:45"}]}};
+const NAMES={lv:'Lunes a viernes',sa:'Sábados',do:'Domingos',fe:'Feriado'};
+let dir='pando', override=null, showAll=false;
+try{const s=JSON.parse(localStorage.getItem('vo-dir')||'null'); if(s==='pando'||s==='emp')dir=s;}catch(e){}
+
+function uy(){
+  const p=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Montevideo',hour12:false,year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'}).formatToParts(new Date());
+  const g=t=>+p.find(x=>x.type===t).value;
+  return {y:g('year'),m:g('month'),d:g('day'),min:(g('hour')%24)*60+g('minute')};
+}
+function dayType(y,m,d){
+  if((m===12&&d===25)||(m===7&&d===18)||(m===8&&d===25))return 'fe';
+  const w=new Date(Date.UTC(y,m-1,d)).getUTCDay();
+  return w===0?'do':w===6?'sa':'lv';
+}
+function tomorrow(y,m,d){const t=new Date(Date.UTC(y,m-1,d+1));return {y:t.getUTCFullYear(),m:t.getUTCMonth()+1,d:t.getUTCDate()};}
+const mins=s=>+s.slice(0,2)*60+ +s.slice(3);
+function fmtIn(n){if(n<=0)return 'ahora';if(n<60)return 'en '+n+' min';const h=Math.floor(n/60),r=n%60;return 'en '+h+' h'+(r?' '+String(r).padStart(2,'0')+' min':'');}
+function detail(b){
+  if(dir==='pando')return 'Llega a Pando '+b.a+(b.n?' · '+b.n:'');
+  return 'Parada en Emp. Olmos ('+b.p+') '+b.a+(b.c?' · sigue a '+b.c:'');
+}
+function row(b,cls,now){
+  const warn=b.w?'<div class="warn">⚠ Hora dudosa en la web de la empresa; confirmar</div>':'';
+  const m=(now!==null&&cls!=='past')?'<span class="m">'+fmtIn(mins(b.t)-now)+'</span>':'';
+  return '<div class="row '+cls+'"><span class="t">'+b.t+'</span><span class="chip">'+b.l+'</span><span class="d">'+detail(b)+warn+'</span>'+m+'</div>';
+}
+function render(){
+  const n=uy(), today=dayType(n.y,n.m,n.d), dt=override||today, live=(dt===today);
+  const list=DATA[dir][dt], now=live?n.min:null;
+  document.getElementById('bp').setAttribute('aria-pressed',dir==='pando');
+  document.getElementById('be').setAttribute('aria-pressed',dir==='emp');
+  document.getElementById('sub').textContent=(live?'Hoy · ':'Viendo · ')+NAMES[dt]+(live?' · '+String(Math.floor(n.min/60)).padStart(2,'0')+':'+String(n.min%60).padStart(2,'0'):'');
+  document.getElementById('days').innerHTML=['lv','sa','do','fe'].map(k=>'<button data-d="'+k+'" aria-pressed="'+(dt===k)+'">'+NAMES[k]+(k===today&&!override?' (hoy)':'')+'</button>').join('');
+  const up=live?list.filter(b=>mins(b.t)>=now):list;
+  const nx=document.getElementById('next'), ul=document.getElementById('up');
+  let first=up[0], rest=up.slice(1,5), lab='Próximo bus';
+  if(!first&&live){
+    const t=tomorrow(n.y,n.m,n.d), tt=dayType(t.y,t.m,t.d), tl=DATA[dir][tt];
+    first=tl[0]; rest=tl.slice(1,4); lab='Hoy ya no hay más · primero de mañana ('+NAMES[tt]+')';
+    document.getElementById('h-up').textContent='Luego';
+    nx.innerHTML='<div class="next"><div class="lab">'+lab+'</div><div class="big"><span class="time">'+first.t+'</span><span class="chip">'+first.l+'</span></div><div class="det">'+detail(first)+'</div></div>';
+    ul.innerHTML=rest.map(b=>row(b,'',null)).join('');
+  }else{
+    document.getElementById('h-up').textContent='Siguientes';
+    if(!live)lab='Primer bus del día';
+    nx.innerHTML='<div class="next"><div class="lab">'+lab+' · pasa por Villa Olmos</div><div class="big"><span class="time">'+first.t+'</span>'+(live?'<span class="in">'+fmtIn(mins(first.t)-now)+'</span>':'')+'</div><div style="margin-top:4px"><span class="chip">'+first.l+'</span></div><div class="det">'+detail(first)+(first.w?'<div class="warn">⚠ Hora dudosa en la web de la empresa; confirmar</div>':'')+'</div></div>';
+    ul.innerHTML=rest.map(b=>row(b,'',now)).join('')||'<div class="empty">No hay más después de este.</div>';
+  }
+  const all=document.getElementById('all');
+  all.hidden=!showAll;
+  document.getElementById('more').textContent=showAll?'Ocultar horarios del día':'Ver todos los horarios del día ('+list.length+')';
+  if(showAll)all.innerHTML=list.map(b=>row(b,(live&&mins(b.t)<now)?'past':'',now)).join('');
+}
+document.getElementById('bp').onclick=()=>{dir='pando';try{localStorage.setItem('vo-dir',JSON.stringify(dir))}catch(e){}render()};
+document.getElementById('be').onclick=()=>{dir='emp';try{localStorage.setItem('vo-dir',JSON.stringify(dir))}catch(e){}render()};
+document.getElementById('days').onclick=e=>{const k=e.target.dataset&&e.target.dataset.d;if(!k)return;const n=uy();override=(k===dayType(n.y,n.m,n.d))?null:k;render()};
+document.getElementById('more').onclick=()=>{showAll=!showAll;render()};
+render(); setInterval(render,20000);
+try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")}catch(e){}
+</script>
+</body>
+</html>
