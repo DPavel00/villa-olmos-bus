@@ -141,10 +141,10 @@ const T=[
 ];
 const NOTE={LP:'Por La Palmita',E:'≈ hora estimada',E13:'≈ según COPSA puede pasar hacia las 13:55'};
 const STOPS={
- ida:[['6','Subís en <strong>Ruta 8 Vieja y 26 de Mayo</strong>, a unos 130 m de casa.','Bajás en la Ruta 8 junto al cruce con la Ruta 11, a unos 200 m del destino.'],
-      ['8A','Subís en <strong>Ruta 8 Vieja y Cno. Azulejos</strong>, a unos 210 m de casa.','Bajás en <strong>Ruta 8 y km 46</strong>; de ahí 1 km a pie.']],
- vuelta:[['6','Subís en la Ruta 8 junto al cruce con la Ruta 11, a unos 160 m del destino.','Bajás en <strong>Ruta 8 Vieja y 26 de Mayo</strong>, a unos 130 m de casa.'],
-      ['8A','Subís en <strong>Ruta 8 y km 46</strong>, a 1 km a pie del destino.','Bajás en <strong>Ruta 8 Vieja y Cno. Azulejos</strong>, a unos 210 m de casa.']]
+ ida:[['6','Subes en <strong>Ruta 8 Vieja y 26 de Mayo</strong>, a unos 130 m de casa.','Bajas en la Ruta 8 junto al cruce con la Ruta 11, a unos 200 m del destino.'],
+      ['8A','Subes en <strong>Ruta 8 Vieja y Cno. Azulejos</strong>, a unos 210 m de casa.','Bajas en <strong>Ruta 8 y km 46</strong>; de ahí 1 km a pie.']],
+ vuelta:[['6','Subes en la Ruta 8 junto al cruce con la Ruta 11, a unos 160 m del destino.','Bajas en <strong>Ruta 8 Vieja y 26 de Mayo</strong>, a unos 130 m de casa.'],
+      ['8A','Subes en <strong>Ruta 8 y km 46</strong>, a 1 km a pie del destino.','Bajas en <strong>Ruta 8 Vieja y Cno. Azulejos</strong>, a unos 210 m de casa.']]
 };
 const DN=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 const DL=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
@@ -175,8 +175,8 @@ function render(){
  $('stops').innerHTML=STOPS[S.dir].filter(s=>S.line==='all'||s[0]===S.line).map(s=>`<div class="stop">${badge(s[0])}<p>${s[1]}</p><p>${s[2]}</p></div>`).join('');
  const nx=today?r.find(t=>!t.past):null;
  const el=$('next');
- if(!today){el.className='none';el.innerHTML=`<span class="when">Mostrando el ${DL[day]}</span><div class="more">${r.length} salidas. Tocá «Hoy» para ver el próximo ómnibus.</div>`}
- else if(!nx){el.className='none';el.innerHTML='<span class="when">No quedan más ómnibus hoy.</span><div class="more">Elegí otro día para ver los de mañana.</div>'}
+ if(!today){el.className='none';el.innerHTML=`<span class="when">Mostrando el ${DL[day]}</span><div class="more">${r.length} salidas. Pulsa «Hoy» para ver el próximo ómnibus.</div>`}
+ else if(!nx){el.className='none';el.innerHTML='<span class="when">No quedan más ómnibus hoy.</span><div class="more">Elige otro día para ver los de mañana.</div>'}
  else{
   const after=r.filter(t=>!t.past&&t!==nx).slice(0,2).map(t=>`${f(t.abs)} (${t.l})`).join(' · ');
   el.className='';el.innerHTML=`<div class="big">${f(nx.abs)}</div><div class="when">${badge(nx.l)}${until(nx.abs-n.min)}</div><div class="info">Llega ${f(nx.arr)}${nx.note?' · '+NOTE[nx.note]:''}</div><div class="info">${S.dir==='ida'?'Casa → destino':'Destino → casa'}</div>${after?`<div class="more">Después: ${after}</div>`:''}`;
