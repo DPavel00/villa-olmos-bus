@@ -18,6 +18,13 @@ Contenido: index.html, manifest.webmanifest, sw.js y tres iconos. Súbelos junto
 2. Pulsa Compartir > "Añadir a pantalla de inicio" > Añadir.
 3. Ábrelo una vez con conexión. Después funciona sin internet.
 
+## Segunda app: Villa Olmos ⇄ La Palmita (carpeta `palmita/`)
+Horarios de las líneas 6 (SATT) y 8A (COPSA) entre casa y la Ruta 11, en el cruce con la Ruta 8, de ida y de vuelta.
+- Dirección: https://dpavel00.github.io/villa-olmos-bus/palmita/
+- Se instala aparte, con su propio icono: ábrela en Safari > Compartir > "Añadir a pantalla de inicio".
+- Los horarios están en `palmita/index.html`, en la lista `T` (línea, sentido, hora de paso, hora de llegada, días).
+- Al actualizarlos, cambia en `palmita/sw.js` la línea `bus-palmita-v1` por `bus-palmita-v2`.
+
 ## Cuando cambien los horarios (previsible: verano, a fin de año)
 Pídele a Claude que regenere la página con los horarios nuevos y vuelve a subir `index.html`.
 Para que el iPhone no use la copia vieja, cambia en `sw.js` la línea `bus-villa-olmos-v1` por `bus-villa-olmos-v2` (y así sucesivamente).
