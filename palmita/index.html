@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mis ómnibus</title>
+<meta name="claude:search" content="Horarios de dos líneas de ómnibus suburbanas, la 6 y la 8A, para un trayecto de ida y vuelta. Muestra el próximo ómnibus con cuenta regresiva y la lista del día, con filtros por sentido, día y línea. Tiene el aspecto de un cartel amarillo de parada con una tabla de salidas debajo.">
+<meta name="theme-color" content="#ffd400">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bus Palmita">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#131313);--ink:light-dark(#141414,#f2f2f2);--soft:light-dark(#5c5c5c,#a9a9a9);--line:light-dark(#e6e6e6,#2a2a2a);--sign:#ffd400;--signink:#141414;--c6:light-dark(#0a64b4,#4aa3f0);--c8:light-dark(#d4261d,#ff5a4f);--row:light-dark(#f6f6f4,#1c1c1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big,.badge{font-family:"Barlow Condensed","Arial Narrow",sans-serif}
+.band{padding-block:clamp(20px,3.5vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:860px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--c6);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#top{background:var(--sign);color:var(--signink)}
+#top h1{font-size:clamp(34px,7vw,50px);line-height:1.05;margin:0 0 2px;font-weight:700}
+#top .sub{margin:0 0 18px;font-weight:500}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.seg button{min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--signink);background:transparent;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--signink);color:var(--sign)}
+#dir button{font-size:17px}
+#days button{padding:8px 12px;min-width:52px}
+#lines button{padding:8px 14px}
+#next{margin-top:14px;background:var(--signink);color:#fff;border-radius:16px;padding:18px 20px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:center}
+#next .big{font-size:clamp(56px,14vw,88px);line-height:.95;font-weight:700;grid-row:span 3}
+#next .when{font-size:20px;font-weight:600;color:var(--sign)}
+#next .info{color:#d9d9d9}
+#next.none{display:block}
+#next .more{grid-column:1/-1;color:#bdbdbd;font-size:15px;margin-top:6px}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:30px;padding:0 8px;border-radius:7px;color:#fff;font-weight:700;font-size:20px;line-height:1;vertical-align:middle}
+.b6{background:var(--c6)}.b8{background:var(--c8)}
+#next .badge{margin-right:6px}
+</style>
+<header id="top" class="band">
+ <div class="wrap">
+  <h1>Mis ómnibus</h1>
+  <p class="sub">Villa Olmos ⇄ Ruta 11, en el cruce con la Ruta 8 · líneas 6 (SATT) y 8A (COPSA)</p>
+  <div class="seg" id="dir" role="group" aria-label="Sentido">
+   <button id="d-ida" data-v="ida">Ida · casa → destino</button>
+   <button id="d-vuelta" data-v="vuelta">Vuelta · destino → casa</button>
+  </div>
+  <div class="seg" id="days" role="group" aria-label="Día"></div>
+  <div class="seg" id="lines" role="group" aria-label="Línea">
+   <button id="l-all" data-v="all">Las dos</button>
+   <button id="l-6" data-v="6">Solo 6</button>
+   <button id="l-8A" data-v="8A">Solo 8A</button>
+  </div>
+  <div id="next" aria-live="polite"></div>
+ </div>
+</header>
+
+<style>
+#stops{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:0 0 22px}
+.stop{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stop p{margin:4px 0 0;color:var(--soft);font-size:15px}
+.stop strong{color:var(--ink);font-weight:600}
+h2{font-size:30px;line-height:1.05;margin:0 0 12px}
+#list{list-style:none;margin:0;padding:0}
+#list li{display:grid;grid-template-columns:62px 54px minmax(0,1fr);gap:4px 12px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+#list li:nth-child(odd){background:var(--row)}
+#list .t{font-family:"Barlow Condensed",sans-serif;font-size:28px;font-weight:700;line-height:1}
+#list .a{font-size:15px;color:var(--soft)}
+#list .a b{color:var(--ink);font-weight:600}
+#list .n{display:block;font-size:14px;color:var(--soft)}
+#list li.past{opacity:.38}
+#list li.is-next{outline:3px solid var(--sign);outline-offset:-3px;background:light-dark(#fff8cc,#2b2600)}
+#list li.sep{display:block;background:none;border:0;padding:16px 2px 4px;font-weight:600;color:var(--soft)}
+#empty{color:var(--soft)}
+</style>
+<main class="band">
+ <div class="wrap">
+  <div id="stops"></div>
+  <h2 id="lt">Salidas</h2>
+  <ul id="list"></ul>
+  <p id="empty" hidden>No hay salidas de esta línea para ese día.</p>
+ </div>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
+footer p{margin:0 0 8px;max-width:70ch}
+footer a{color:inherit}
+</style>
+<footer class="band">
+ <div class="wrap">
+  <p>La hora grande es cuando pasa el ómnibus por tu parada; la de al lado, cuando llega a la otra parada. Las marcadas con ≈ son estimadas a partir de los horarios de paso por Pando. «Por La Palmita» son recorridos que entran a la escuela de La Palmita, pero paran igual en las dos paradas.</p>
+  <p>Fuentes: línea 6 según Moovit (datos de SATT); línea 8A según COPSA (vigencia desde 02/05/2026) y Google Maps. Consultados el 13/12/2026. En feriados los horarios pueden cambiar: COPSA, 2902 1818.</p>
+  <p><a href="https://moovitapp.com/index/es-419/transporte_p%C3%BAblico-line-l%c3%8dnea_6-Montevideo-1672-2133874-40810567-0">Línea 6 en Moovit</a> · <a href="https://suburbana.copsa.com.uy/horarios">Horarios de COPSA</a></p>
+ </div>
+</footer>
+
+<script>
+{
+const ALL='0123456';
+// [línea, sentido, pasa por tu parada, llega a la otra, días (0=dom … 6=sáb), nota]
+// LP = por La Palmita; E = hora estimada. Horas ≥ 24:00 son de madrugada del día siguiente.
+const T=[
+['6','ida','05:59','06:32',ALL],['6','ida','07:23','08:06','06'],['6','ida','07:28','08:11','12345'],
+['6','ida','08:23','09:06','12345','LP'],['6','ida','08:23','09:06','06'],['6','ida','09:23','10:05','123456'],
+['6','ida','10:20','10:56',ALL],['6','ida','11:20','11:56','12345','LP'],['6','ida','11:20','11:56','6'],
+['6','ida','12:20','12:56',ALL],['6','ida','13:20','13:56',ALL],['6','ida','14:20','14:56',ALL],
+['6','ida','15:23','16:06',ALL],['6','ida','16:23','17:06',ALL],['6','ida','17:23','18:06','123456'],
+['6','ida','18:23','19:06',ALL],['6','ida','19:23','20:05','123456'],['6','ida','19:33','20:16','0'],
+['6','ida','20:19','20:52',ALL],['6','ida','21:19','21:52','012345'],['6','ida','22:18','22:48',ALL],
+['6','ida','24:18','24:48','012346'],
+['6','vuelta','04:57','05:30','06'],['6','vuelta','05:53','06:27','123456'],['6','vuelta','05:58','06:32','0'],
+['6','vuelta','06:53','07:27','123456'],['6','vuelta','06:58','07:32','0'],['6','vuelta','06:59','07:32','12345'],
+['6','vuelta','07:49','08:32','12345'],['6','vuelta','08:19','09:02','123456'],['6','vuelta','09:19','10:02','06'],
+['6','vuelta','09:20','10:03','12345','LP'],['6','vuelta','10:16','10:52','123456'],['6','vuelta','11:11','11:47',ALL],
+['6','vuelta','12:11','12:47','6'],['6','vuelta','12:12','12:48','12345','LP'],['6','vuelta','13:11','13:47',ALL],
+['6','vuelta','14:11','14:47','123456'],['6','vuelta','15:13','15:56',ALL],['6','vuelta','16:19','17:02','6'],
+['6','vuelta','16:20','17:03','12345','LP'],['6','vuelta','17:19','18:02',ALL],['6','vuelta','18:14','18:57','0'],
+['6','vuelta','18:19','19:02','123456'],['6','vuelta','19:19','20:02',ALL],['6','vuelta','20:19','21:02','0'],
+['6','vuelta','21:08','21:41',ALL],['6','vuelta','23:06','23:37',ALL],['6','vuelta','24:22','24:53','12345'],
+['8A','ida','07:51','08:04',ALL],['8A','ida','09:41','09:54','12345'],['8A','ida','13:46','14:00','12345','E13'],
+['8A','ida','15:11','15:24','12345'],['8A','ida','18:15','18:29',ALL],['8A','ida','19:48','20:02','12345','E'],
+['8A','vuelta','05:46','06:02','12345','E'],['8A','vuelta','06:34','06:50','12345','E'],['8A','vuelta','07:24','07:42','12345','E'],
+['8A','vuelta','08:51','09:07',ALL,'E'],['8A','vuelta','10:41','10:57','12345','E'],['8A','vuelta','14:56','15:12','12345','E'],
+['8A','vuelta','16:11','16:27','12345','E'],['8A','vuelta','19:11','19:27',ALL]
+];
+const NOTE={LP:'Por La Palmita',E:'≈ hora estimada',E13:'≈ según COPSA puede pasar hacia las 13:55'};
+const STOPS={
+ ida:[['6','Subís en <strong>Ruta 8 Vieja y 26 de Mayo</strong>, a unos 130 m de casa.','Bajás en la Ruta 8 junto al cruce con la Ruta 11, a unos 200 m del destino.'],
+      ['8A','Subís en <strong>Ruta 8 Vieja y Cno. Azulejos</strong>, a unos 210 m de casa.','Bajás en <strong>Ruta 8 y km 46</strong>; de ahí 1 km a pie.']],
+ vuelta:[['6','Subís en la Ruta 8 junto al cruce con la Ruta 11, a unos 160 m del destino.','Bajás en <strong>Ruta 8 Vieja y 26 de Mayo</strong>, a unos 130 m de casa.'],
+      ['8A','Subís en <strong>Ruta 8 y km 46</strong>, a 1 km a pie del destino.','Bajás en <strong>Ruta 8 Vieja y Cno. Azulejos</strong>, a unos 210 m de casa.']]
+};
+const DN=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const DL=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const m=s=>{const[h,mi]=s.split(':').map(Number);return h*60+mi};
+const f=x=>{x=((x%1440)+1440)%1440;return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};
+const now=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'America/Montevideo',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return{d:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday),min:+p.hour*60+ +p.minute}};
+const store={get(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const S={dir:store.get('om-dir','ida'),line:store.get('om-line','all'),day:null};
+const $=id=>document.getElementById(id);
+
+function trips(day,dir,line){return T.filter(t=>t[1]===dir&&(line==='all'||t[0]===line)&&t[4].includes(day)).map(t=>({l:t[0],dep:m(t[2]),arr:m(t[3]),note:t[5]}))}
+function rows(){
+ const n=now(),today=S.day===null||S.day===n.d,day=S.day===null?n.d:S.day;
+ let r=trips(day,S.dir,S.line).map(t=>({...t,abs:t.dep}));
+ if(today){const y=(day+6)%7;r=trips(y,S.dir,S.line).filter(t=>t.dep>=1440).map(t=>({...t,abs:t.dep-1440,prev:1})).concat(r)}
+ r.sort((a,b)=>a.abs-b.abs);
+ if(today)r.forEach(t=>t.past=t.abs<n.min);
+ return{r,today,day,n};
+}
+const badge=l=>`<span class="badge ${l==='6'?'b6':'b8'}">${l}</span>`;
+const until=x=>x<60?`en ${x} min`:`en ${Math.floor(x/60)} h ${String(x%60).padStart(2,'0')} min`;
+
+function render(){
+ const{r,today,day,n}=rows();
+ for(const b of document.querySelectorAll('#dir button'))b.setAttribute('aria-pressed',b.dataset.v===S.dir);
+ for(const b of document.querySelectorAll('#lines button'))b.setAttribute('aria-pressed',b.dataset.v===S.line);
+ for(const b of document.querySelectorAll('#days button'))b.setAttribute('aria-pressed',(b.dataset.v==='hoy'&&S.day===null)||(+b.dataset.v===S.day&&S.day!==null));
+ $('stops').innerHTML=STOPS[S.dir].filter(s=>S.line==='all'||s[0]===S.line).map(s=>`<div class="stop">${badge(s[0])}<p>${s[1]}</p><p>${s[2]}</p></div>`).join('');
+ const nx=today?r.find(t=>!t.past):null;
+ const el=$('next');
+ if(!today){el.className='none';el.innerHTML=`<span class="when">Mostrando el ${DL[day]}</span><div class="more">${r.length} salidas. Tocá «Hoy» para ver el próximo ómnibus.</div>`}
+ else if(!nx){el.className='none';el.innerHTML='<span class="when">No quedan más ómnibus hoy.</span><div class="more">Elegí otro día para ver los de mañana.</div>'}
+ else{
+  const after=r.filter(t=>!t.past&&t!==nx).slice(0,2).map(t=>`${f(t.abs)} (${t.l})`).join(' · ');
+  el.className='';el.innerHTML=`<div class="big">${f(nx.abs)}</div><div class="when">${badge(nx.l)}${until(nx.abs-n.min)}</div><div class="info">Llega ${f(nx.arr)}${nx.note?' · '+NOTE[nx.note]:''}</div><div class="info">${S.dir==='ida'?'Casa → destino':'Destino → casa'}</div>${after?`<div class="more">Después: ${after}</div>`:''}`;
+ }
+ $('lt').textContent=(S.dir==='ida'?'Ida':'Vuelta')+' · '+(today?'hoy, '+DL[day]:DL[day]);
+ let late=false;
+ $('list').innerHTML=r.map(t=>{let s='';if(t.dep>=1440&&!t.prev&&!late){late=true;s='<li class="sep">Después de medianoche</li>'}
+  const notes=[t.note?NOTE[t.note]:'',t.prev?'Madrugada (servicio de anoche)':''].filter(Boolean).join(' · ');
+  return s+`<li class="${t.past?'past':''}${t===nx?' is-next':''}"><span class="t">${f(t.abs)}</span>${badge(t.l)}<span class="a">llega <b>${f(t.arr)}</b>${notes?`<span class="n">${notes}</span>`:''}</span></li>`}).join('');
+ $('empty').hidden=r.length>0;
+}
+
+const n0=now();
+$('days').innerHTML='<button id="day-hoy" data-v="hoy">Hoy</button>'+[1,2,3,4,5,6,0].map(d=>`<button id="day-${d}" data-v="${d}">${DN[d]}</button>`).join('');
+$('dir').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.dir=b.dataset.v;store.set('om-dir',S.dir);render()});
+$('lines').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.line=b.dataset.v;store.set('om-line',S.line);render()});
+$('days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.day=b.dataset.v==='hoy'?null:+b.dataset.v;render()});
+render();
+const tick=setInterval(()=>{if(S.day===null)render()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.day===null)render()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
