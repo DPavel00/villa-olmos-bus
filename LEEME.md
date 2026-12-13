@@ -24,6 +24,7 @@ Horarios de las líneas 6 (SATT) y 8A (COPSA) entre casa y la Ruta 11, en el cru
 - Se instala aparte, con su propio icono: ábrela en Safari > Compartir > "Añadir a pantalla de inicio".
 - Los horarios están en `palmita/index.html`, en la lista `T` (línea, sentido, hora de paso, hora de llegada, días).
 - Al actualizarlos, cambia en `palmita/sw.js` la línea `bus-palmita-v1` por `bus-palmita-v2`.
+- Si después de un cambio la web sigue igual o da 404: en GitHub, pestaña Actions > «pages build and deployment», abre el último y pulsa «Re-run all jobs».
 
 ## Cuando cambien los horarios (previsible: verano, a fin de año)
 Pídele a Claude que regenere la página con los horarios nuevos y vuelve a subir `index.html`.
