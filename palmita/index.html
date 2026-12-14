@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mis ómnibus</title>
-<meta name="claude:search" content="Horarios de dos líneas de ómnibus suburbanas, la 6 y la 8A, para un trayecto de ida y vuelta. Muestra el próximo ómnibus con cuenta regresiva y la lista del día, con filtros por sentido, día y línea. Tiene el aspecto de un cartel amarillo de parada con una tabla de salidas debajo.">
+<meta name="claude:search" content="Horarios de dos líneas de ómnibus suburbanas, la 6 y la 8A, para un trayecto de ida y vuelta. Muestra el próximo ómnibus con cuenta regresiva y la lista del día, con filtros por sentido, día y línea, y enlaza al mapa de ómnibus en vivo. Tiene el aspecto de un cartel amarillo de parada con una tabla de salidas debajo.">
 <meta name="theme-color" content="#ffd400">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -76,6 +76,9 @@ button:focus-visible{outline:3px solid var(--c6);outline-offset:2px}
 .stop{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .stop p{margin:4px 0 0;color:var(--soft);font-size:15px}
 .stop strong{color:var(--ink);font-weight:600}
+.live{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;padding:8px 14px;border-radius:999px;background:var(--c8);color:#fff;font-weight:600;text-decoration:none}
+.live:focus-visible{outline:3px solid var(--c6);outline-offset:2px}
+.stop .hint{font-size:14px}
 h2{font-size:30px;line-height:1.05;margin:0 0 12px}
 #list{list-style:none;margin:0;padding:0}
 #list li{display:grid;grid-template-columns:62px 54px minmax(0,1fr);gap:4px 12px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
@@ -110,7 +113,7 @@ footer a{color:inherit}
  <div class="wrap">
   <p>Las horas son las programadas: el ómnibus puede pasar un poco antes o después. Las marcadas con ≈ son estimadas: el horario oficial solo da la hora en algunos puntos (Pando, Empalme Olmos, km 40, Atlántida, Parque del Plata), que se muestran debajo de cada salida de la línea 6. Los códigos EP, SD, 75EO y 754 aparecen así en el horario oficial, sin explicación.</p>
   <p>Fuentes: línea 6, horario oficial de SATT publicado por la Intendencia de Canelones; línea 8A, COPSA (vigencia desde 02/05/2026) y Google Maps. Consultados el 14/12/2026. En feriados los horarios pueden cambiar: COPSA, 2902 1818.</p>
-  <p><a href="https://www.imcanelones.gub.uy/sites/default/files/noticias/migradas/SATT.pdf">Horario oficial de la línea 6 (PDF)</a> · <a href="https://suburbana.copsa.com.uy/horarios">Horarios de COPSA</a></p>
+  <p><a href="https://www.imcanelones.gub.uy/sites/default/files/noticias/migradas/SATT.pdf">Horario oficial de la línea 6 (PDF)</a> · <a href="https://suburbana.copsa.com.uy/horarios">Horarios de COPSA</a> · <a href="https://www.montevideo.gub.uy/buses/mapaBuses.html">Mapa de ómnibus en vivo (Intendencia de Montevideo)</a></p>
  </div>
 </footer>
 
@@ -186,6 +189,7 @@ const STOPS={
  vuelta:[['6','Subes en la Ruta 8 junto al cruce con la Ruta 11, a unos 160 m del destino.','Bajas en <strong>Ruta 8 Vieja y 26 de Mayo</strong>, a unos 130 m de casa.'],
       ['8A','Subes en <strong>Ruta 8 y km 46</strong>, a 1 km a pie del destino.','Bajas en <strong>Ruta 8 Vieja y Cno. Azulejos</strong>, a unos 210 m de casa.']]
 };
+const LIVE='<a class="live" href="https://www.montevideo.gub.uy/buses/mapaBuses.html" target="_blank" rel="noopener">Ver el 8A en el mapa en vivo</a><p class="hint">En el mapa, pulsa el «+» de «Parametros del servicio», elige COPSA en «Empresa» y escribe 8A en «Lineas».</p>';
 const DN=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 const DL=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const m=s=>{const[h,mi]=s.split(':').map(Number);return h*60+mi};
@@ -212,7 +216,7 @@ function render(){
  for(const b of document.querySelectorAll('#dir button'))b.setAttribute('aria-pressed',b.dataset.v===S.dir);
  for(const b of document.querySelectorAll('#lines button'))b.setAttribute('aria-pressed',b.dataset.v===S.line);
  for(const b of document.querySelectorAll('#days button'))b.setAttribute('aria-pressed',(b.dataset.v==='hoy'&&S.day===null)||(+b.dataset.v===S.day&&S.day!==null));
- $('stops').innerHTML=STOPS[S.dir].filter(s=>S.line==='all'||s[0]===S.line).map(s=>`<div class="stop">${badge(s[0])}<p>${s[1]}</p><p>${s[2]}</p></div>`).join('');
+ $('stops').innerHTML=STOPS[S.dir].filter(s=>S.line==='all'||s[0]===S.line).map(s=>`<div class="stop">${badge(s[0])}<p>${s[1]}</p><p>${s[2]}</p>${s[0]==='8A'?LIVE:''}</div>`).join('');
  const L=S.dir==='ida'?{p:'pasa por tu parada de casa',a:'llega a la parada del destino'}:{p:'pasa por la parada del destino',a:'llega a tu parada de casa'};
  $('legend').innerHTML=`Hora grande: cuándo <b>${L.p}</b>. «Llega»: cuándo <b>${L.a}</b>.`;
  const nx=today?r.find(t=>!t.past):null;
