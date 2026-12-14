@@ -108,42 +108,78 @@ footer a{color:inherit}
 </style>
 <footer class="band">
  <div class="wrap">
-  <p>Las horas son las programadas: el ómnibus puede pasar un poco antes o después. Las marcadas con ≈ son estimadas a partir de los horarios de paso por Pando. «Por La Palmita» son recorridos que entran a la escuela de La Palmita, pero paran igual en las dos paradas.</p>
-  <p>Fuentes: línea 6 según Moovit (datos de SATT); línea 8A según COPSA (vigencia desde 02/05/2026) y Google Maps. Consultados el 13/12/2026. En feriados los horarios pueden cambiar: COPSA, 2902 1818.</p>
-  <p><a href="https://moovitapp.com/index/es-419/transporte_p%C3%BAblico-line-l%c3%8dnea_6-Montevideo-1672-2133874-40810567-0">Línea 6 en Moovit</a> · <a href="https://suburbana.copsa.com.uy/horarios">Horarios de COPSA</a></p>
+  <p>Las horas son las programadas: el ómnibus puede pasar un poco antes o después. Las marcadas con ≈ son estimadas: el horario oficial solo da la hora en algunos puntos (Pando, Empalme Olmos, km 40, Atlántida, Parque del Plata), que se muestran debajo de cada salida de la línea 6. Los códigos EP, SD, 75EO y 754 aparecen así en el horario oficial, sin explicación.</p>
+  <p>Fuentes: línea 6, horario oficial de SATT publicado por la Intendencia de Canelones; línea 8A, COPSA (vigencia desde 02/05/2026) y Google Maps. Consultados el 14/12/2026. En feriados los horarios pueden cambiar: COPSA, 2902 1818.</p>
+  <p><a href="https://www.imcanelones.gub.uy/sites/default/files/noticias/migradas/SATT.pdf">Horario oficial de la línea 6 (PDF)</a> · <a href="https://suburbana.copsa.com.uy/horarios">Horarios de COPSA</a></p>
  </div>
 </footer>
 
 <script>
 {
 const ALL='0123456';
-// [línea, sentido, pasa por tu parada, llega a la otra, días (0=dom … 6=sáb), nota]
-// LP = por La Palmita; E = hora estimada. Horas ≥ 24:00 son de madrugada del día siguiente.
+// [línea, sentido, pasa por tu parada, llega a la otra, días (0=dom … 6=sáb), códigos, horas oficiales]
+// Línea 6: horario oficial (Intendencia de Canelones); la hora en tus paradas es estimada (E6).
+// 8A: E = hora estimada. Horas ≥ 24:00 son de madrugada del día siguiente.
 const T=[
-['6','ida','05:59','06:32',ALL],['6','ida','07:23','08:06','06'],['6','ida','07:28','08:11','12345'],
-['6','ida','08:23','09:06','12345','LP'],['6','ida','08:23','09:06','06'],['6','ida','09:23','10:05','123456'],
-['6','ida','10:20','10:56',ALL],['6','ida','11:20','11:56','12345','LP'],['6','ida','11:20','11:56','6'],
-['6','ida','12:20','12:56',ALL],['6','ida','13:20','13:56',ALL],['6','ida','14:20','14:56',ALL],
-['6','ida','15:23','16:06',ALL],['6','ida','16:23','17:06',ALL],['6','ida','17:23','18:06','123456'],
-['6','ida','18:23','19:06',ALL],['6','ida','19:23','20:05','123456'],['6','ida','19:33','20:16','0'],
-['6','ida','20:19','20:52',ALL],['6','ida','21:19','21:52','012345'],['6','ida','22:18','22:48',ALL],
-['6','ida','24:18','24:48','012346'],
-['6','vuelta','04:57','05:30','06'],['6','vuelta','05:53','06:27','123456'],['6','vuelta','05:58','06:32','0'],
-['6','vuelta','06:53','07:27','123456'],['6','vuelta','06:58','07:32','0'],['6','vuelta','06:59','07:32','12345'],
-['6','vuelta','07:49','08:32','12345'],['6','vuelta','08:19','09:02','123456'],['6','vuelta','09:19','10:02','06'],
-['6','vuelta','09:20','10:03','12345','LP'],['6','vuelta','10:16','10:52','123456'],['6','vuelta','11:11','11:47',ALL],
-['6','vuelta','12:11','12:47','6'],['6','vuelta','12:12','12:48','12345','LP'],['6','vuelta','13:11','13:47',ALL],
-['6','vuelta','14:11','14:47','123456'],['6','vuelta','15:13','15:56',ALL],['6','vuelta','16:19','17:02','6'],
-['6','vuelta','16:20','17:03','12345','LP'],['6','vuelta','17:19','18:02',ALL],['6','vuelta','18:14','18:57','0'],
-['6','vuelta','18:19','19:02','123456'],['6','vuelta','19:19','20:02',ALL],['6','vuelta','20:19','21:02','0'],
-['6','vuelta','21:08','21:41',ALL],['6','vuelta','23:06','23:37',ALL],['6','vuelta','24:22','24:53','12345'],
+["6", "ida", "05:58", "06:28", "0123456", "E6", "Sale de Pando 05:45 · E. Olmos 06:10 · Atlántida 06:41"],
+["6", "ida", "07:20", "07:44", "12345", "E6", "Sale de Pando 07:05 · E. Olmos 07:32 · Atlántida 07:53"],
+["6", "ida", "08:20", "08:44", "0123456", "E6", "Sale de Pando 08:05 · E. Olmos 08:32 · Atlántida 08:53"],
+["6", "ida", "09:40", "10:13", "12345", "E6 EP", "Sale de Pando 09:25 · E. Olmos 09:52 · Atlántida 10:28"],
+["6", "ida", "09:40", "10:13", "06", "E6", "Sale de Pando 09:25 · E. Olmos 09:52 · Atlántida 10:28"],
+["6", "ida", "10:55", "11:28", "12345", "E6", "Sale de Pando 10:40 · E. Olmos 11:07 · Atlántida 11:43"],
+["6", "ida", "12:05", "12:42", "12345", "E6", "Sale de Pando 11:50 · E. Olmos 12:17 · Atlántida 13:00"],
+["6", "ida", "12:05", "12:40", "06", "E6", "Sale de Pando 11:50 · E. Olmos 12:17 · Atlántida 12:58"],
+["6", "ida", "12:35", "13:13", "12345", "E6 SD", "Sale de Pando 12:20 · E. Olmos 12:47 · Atlántida 13:32"],
+["6", "ida", "12:35", "13:12", "6", "E6", "Sale de Pando 12:20 · E. Olmos 12:47 · Atlántida 13:30"],
+["6", "ida", "12:35", "13:12", "0", "E6 SD", "Sale de Pando 12:20 · E. Olmos 12:47 · Atlántida 13:30"],
+["6", "ida", "13:25", "13:58", "0123456", "E6", "Sale de Pando 13:10 · E. Olmos 13:37 · Atlántida 14:13"],
+["6", "ida", "14:45", "15:18", "12345", "E6 EP", "Sale de Pando 14:30 · E. Olmos 14:57 · Atlántida 15:33"],
+["6", "ida", "16:00", "16:35", "0123456", "E6", "Sale de Pando 15:45 · E. Olmos 16:12 · Atlántida 16:53"],
+["6", "ida", "16:45", "17:18", "12345", "E6", "Sale de Pando 16:30 · E. Olmos 16:57 · Atlántida 17:33"],
+["6", "ida", "17:15", "17:48", "12345", "E6", "Sale de Pando 17:00 · E. Olmos 17:27 · Atlántida 18:03"],
+["6", "ida", "17:15", "17:47", "06", "E6", "Sale de Pando 17:00 · E. Olmos 17:27 · Atlántida 18:02"],
+["6", "ida", "18:05", "18:38", "12345", "E6 SD", "Sale de Pando 17:50 · E. Olmos 18:17 · Atlántida 18:53"],
+["6", "ida", "18:05", "18:37", "0", "E6", "Sale de Pando 17:50 · E. Olmos 18:17 · Atlántida 18:52"],
+["6", "ida", "18:55", "19:28", "123456", "E6", "Sale de Pando 18:40 · E. Olmos 19:07 · Atlántida 19:43"],
+["6", "ida", "19:50", "20:23", "12345", "E6", "Sale de Pando 19:35 · E. Olmos 20:02 · Atlántida 20:38"],
+["6", "ida", "20:40", "21:13", "123456", "E6", "Sale de Pando 20:25 · E. Olmos 20:52 · Atlántida 21:28"],
+["6", "vuelta", "04:42", "05:11", "0123456", "E6", "Atlántida 04:29 · E. Olmos 05:00 · llega a Pando 05:23"],
+["6", "vuelta", "05:55", "06:29", "12345", "E6 75EO", "Atlántida 05:40 · E. Olmos 06:18 · llega a Pando 06:40"],
+["6", "vuelta", "06:20", "07:07", "6", "E6 SD", "Atlántida 06:11 · E. Olmos 06:54 · llega a Pando 07:21"],
+["6", "vuelta", "06:20", "07:07", "0", "E6", "Atlántida 06:11 · E. Olmos 06:54 · llega a Pando 07:21"],
+["6", "vuelta", "06:29", "07:08", "12345", "E6 SD", "Atlántida 06:11 · E. Olmos 06:54 · llega a Pando 07:24"],
+["6", "vuelta", "07:00", "07:36", "12345", "E6 754", "Atlántida 06:45 · E. Olmos 07:23 · llega a Pando 07:50"],
+["6", "vuelta", "07:40", "08:15", "12345", "E6", "Atlántida 07:25 · E. Olmos 08:01 · llega a Pando 08:31"],
+["6", "vuelta", "07:40", "08:14", "6", "E6", "Atlántida 07:25 · E. Olmos 08:01 · llega a Pando 08:28"],
+["6", "vuelta", "08:30", "09:04", "012345", "E6", "Atlántida 08:15 · E. Olmos 08:51 · llega a Pando 09:18"],
+["6", "vuelta", "08:30", "09:00", "6", "E6", "Atlántida 08:15 · E. Olmos 08:51 · llega a Pando 09:10"],
+["6", "vuelta", "09:25", "09:59", "12345", "E6", "Atlántida 09:10 · E. Olmos 09:46 · llega a Pando 10:13"],
+["6", "vuelta", "10:05", "10:39", "12345", "E6 EP", "Atlántida 09:50 · E. Olmos 10:26 · llega a Pando 10:53"],
+["6", "vuelta", "10:05", "10:39", "06", "E6", "Atlántida 09:50 · E. Olmos 10:26 · llega a Pando 10:53"],
+["6", "vuelta", "11:20", "11:54", "123456", "E6", "Atlántida 11:05 · E. Olmos 11:41 · llega a Pando 12:08"],
+["6", "vuelta", "11:40", "12:14", "0", "E6", "Atlántida 11:25 · E. Olmos 12:01 · llega a Pando 12:28"],
+["6", "vuelta", "12:55", "13:30", "12345", "E6", "Atlántida 12:40 · E. Olmos 13:16 · llega a Pando 13:46"],
+["6", "vuelta", "13:30", "14:04", "06", "E6", "Atlántida 13:15 · E. Olmos 13:51 · llega a Pando 14:18"],
+["6", "vuelta", "14:15", "14:49", "12345", "E6", "Atlántida 14:00 · E. Olmos 14:36 · llega a Pando 15:03"],
+["6", "vuelta", "14:58", "15:35", "12345", "E6 SD", "Atlántida 14:41 · E. Olmos 15:21 · llega a Pando 15:51"],
+["6", "vuelta", "15:20", "15:54", "12345", "E6 EP", "Atlántida 15:05 · E. Olmos 15:41 · llega a Pando 16:08"],
+["6", "vuelta", "15:20", "15:54", "06", "E6", "Atlántida 15:05 · E. Olmos 15:41 · llega a Pando 16:08"],
+["6", "vuelta", "16:05", "16:39", "12345", "E6", "Atlántida 15:50 · E. Olmos 16:26 · llega a Pando 16:53"],
+["6", "vuelta", "16:40", "17:15", "12345", "E6", "Atlántida 16:25 · E. Olmos 17:01 · llega a Pando 17:30"],
+["6", "vuelta", "16:40", "17:14", "06", "E6", "Atlántida 16:25 · E. Olmos 17:01 · llega a Pando 17:28"],
+["6", "vuelta", "17:50", "18:24", "12345", "E6", "Atlántida 17:35 · E. Olmos 18:11 · llega a Pando 18:38"],
+["6", "vuelta", "18:10", "18:44", "06", "E6", "Atlántida 17:55 · E. Olmos 18:31 · llega a Pando 18:58"],
+["6", "vuelta", "19:05", "19:39", "0123456", "E6", "Atlántida 18:50 · E. Olmos 19:26 · llega a Pando 19:53"],
+["6", "vuelta", "20:45", "21:19", "0123456", "E6", "Atlántida 20:30 · E. Olmos 21:06 · llega a Pando 21:33"],
+["6", "vuelta", "21:40", "22:12", "123456", "E6", "Atlántida 21:25 · E. Olmos 22:01 · llega a Pando 22:23"],
 ['8A','ida','07:51','08:04',ALL],['8A','ida','09:41','09:54','12345'],['8A','ida','13:46','14:00','12345','E13'],
 ['8A','ida','15:11','15:24','12345'],['8A','ida','18:15','18:29',ALL],['8A','ida','19:48','20:02','12345','E'],
 ['8A','vuelta','05:46','06:02','12345','E'],['8A','vuelta','06:34','06:50','12345','E'],['8A','vuelta','07:24','07:42','12345','E'],
 ['8A','vuelta','08:51','09:07',ALL,'E'],['8A','vuelta','10:41','10:57','12345','E'],['8A','vuelta','14:56','15:12','12345','E'],
 ['8A','vuelta','16:11','16:27','12345','E'],['8A','vuelta','19:11','19:27',ALL]
 ];
-const NOTE={LP:'Por La Palmita',E:'≈ hora estimada',E13:'≈ según COPSA puede pasar hacia las 13:55'};
+const NOTE={E6:'≈ estimada a partir del horario oficial',E:'≈ hora estimada',E13:'≈ según COPSA puede pasar hacia las 13:55',EP:'«EP» en el horario oficial',SD:'«SD» en el horario oficial','75EO':'«75EO» en el horario oficial','754':'«754» en el horario oficial'};
+const notes=t=>[...(t.note||'').split(' ').filter(Boolean).map(k=>NOTE[k]),t.ex].filter(Boolean).join(' · ');
 const STOPS={
  ida:[['6','Subes en <strong>Ruta 8 Vieja y 26 de Mayo</strong>, a unos 130 m de casa.','Bajas en la Ruta 8 junto al cruce con la Ruta 11, a unos 200 m del destino.'],
       ['8A','Subes en <strong>Ruta 8 Vieja y Cno. Azulejos</strong>, a unos 210 m de casa.','Bajas en <strong>Ruta 8 y km 46</strong>; de ahí 1 km a pie.']],
@@ -159,7 +195,7 @@ const store={get(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}},
 const S={dir:store.get('om-dir','ida'),line:store.get('om-line','all'),day:null};
 const $=id=>document.getElementById(id);
 
-function trips(day,dir,line){return T.filter(t=>t[1]===dir&&(line==='all'||t[0]===line)&&t[4].includes(day)).map(t=>({l:t[0],dep:m(t[2]),arr:m(t[3]),note:t[5]}))}
+function trips(day,dir,line){return T.filter(t=>t[1]===dir&&(line==='all'||t[0]===line)&&t[4].includes(day)).map(t=>({l:t[0],dep:m(t[2]),arr:m(t[3]),note:t[5],ex:t[6]}))}
 function rows(){
  const n=now(),today=S.day===null||S.day===n.d,day=S.day===null?n.d:S.day;
  let r=trips(day,S.dir,S.line).map(t=>({...t,abs:t.dep}));
@@ -185,13 +221,13 @@ function render(){
  else if(!nx){el.className='none';el.innerHTML='<span class="when">No quedan más ómnibus hoy.</span><div class="more">Elige otro día para ver los de mañana.</div>'}
  else{
   const after=r.filter(t=>!t.past&&t!==nx).slice(0,2).map(t=>`${f(t.abs)} (${t.l})`).join(' · ');
-  el.className='';el.innerHTML=`<div class="lab">Próximo · ${L.p}</div><div class="big">${f(nx.abs)}</div><div class="when">${badge(nx.l)}${until(nx.abs-n.min)}</div><div class="info">${L.a[0].toUpperCase()+L.a.slice(1)}: ${f(nx.arr)}${nx.note?' · '+NOTE[nx.note]:''}</div><div class="info">${S.dir==='ida'?'Casa → destino':'Destino → casa'}</div>${after?`<div class="more">Después: ${after}</div>`:''}`;
+  el.className='';el.innerHTML=`<div class="lab">Próximo · ${L.p}</div><div class="big">${f(nx.abs)}</div><div class="when">${badge(nx.l)}${until(nx.abs-n.min)}</div><div class="info">${L.a[0].toUpperCase()+L.a.slice(1)}: ${f(nx.arr)}${notes(nx)?' · '+notes(nx):''}</div><div class="info">${S.dir==='ida'?'Casa → destino':'Destino → casa'}</div>${after?`<div class="more">Después: ${after}</div>`:''}`;
  }
  $('lt').textContent=(S.dir==='ida'?'Ida':'Vuelta')+' · '+(today?'hoy, '+DL[day]:DL[day]);
  let late=false;
  $('list').innerHTML=r.map(t=>{let s='';if(t.dep>=1440&&!t.prev&&!late){late=true;s='<li class="sep">Después de medianoche</li>'}
-  const notes=[t.note?NOTE[t.note]:'',t.prev?'Madrugada (servicio de anoche)':''].filter(Boolean).join(' · ');
-  return s+`<li class="${t.past?'past':''}${t===nx?' is-next':''}"><span class="t">${f(t.abs)}</span>${badge(t.l)}<span class="a">llega <b>${f(t.arr)}</b>${notes?`<span class="n">${notes}</span>`:''}</span></li>`}).join('');
+  const nt=[notes(t),t.prev?'Madrugada (servicio de anoche)':''].filter(Boolean).join(' · ');
+  return s+`<li class="${t.past?'past':''}${t===nx?' is-next':''}"><span class="t">${f(t.abs)}</span>${badge(t.l)}<span class="a">llega <b>${f(t.arr)}</b>${nt?`<span class="n">${nt}</span>`:''}</span></li>`}).join('');
  $('empty').hidden=r.length>0;
 }
 
