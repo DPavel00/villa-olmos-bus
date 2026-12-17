@@ -177,14 +177,15 @@ const CADA_BUS=15000;      // cada cuánto se piden las posiciones
 const CADA_RUTA=30000;     // cada cuánto se calcula la distancia por carretera (servidor gratuito: uso ligero)
 const UMBRAL=80;           // metros de acercamiento o alejamiento para decidir el sentido
 const RADIO=30000;         // solo se miran ómnibus a menos de 30 km en línea recta
-// Tiempo del ómnibus = tiempo en coche de OSRM × K. Medido el 17/12/2026 con ómnibus de la zona (ver LEEME).
-const K_BAJO=1, K_ALTO=1;
+// Tiempo del ómnibus = tiempo en coche de OSRM × K. Medido el 17/12/2026 (9:02–9:11) con 137 tramos de
+// 2,5 a 7 min de ómnibus de COPSA y Rutas del Norte en Canelones: mediana 1,75; la mitad central, entre 1,45 y 2,3.
+const K_BAJO=1.45, K_ALTO=2.3;
 const $=id=>document.getElementById(id);
 
 let mapa=null, capaBuses=null, marcaPunto=null, marcaYo=null, circuloYo=null, trazo=null;
 let abierto=false, vigia=null, reloj=null, pidiendoBus=false, pidiendoRuta=false, eligiendo=false;
 let yo=null, punto=null, modo='gps', seleccion=null, verAlejan=false, encuadrado=false;
-let ultimaBus=0, errorBus='', ultimaRuta=0, errorRuta='', errorYo='';
+let ultimaBus=0, errorBus='', ultimaRuta=0, ultimaPeticion=0, errorRuta='', errorYo='';
 const buses=new Map();
 
 try{const p=JSON.parse(localStorage.getItem('vo-punto')||'null');if(p&&isFinite(p.lat)&&isFinite(p.lng)){punto={lat:+p.lat,lng:+p.lng};modo='fijo';}}catch(e){}
@@ -223,14 +224,15 @@ function crearMapa(){
 
 // ----- Tu punto -----
 function fijarPunto(p,m){
-  const antes=punto;
+  const antes=punto,modoAntes=modo;
   modo=m;punto=p;
   try{localStorage.setItem('vo-punto',m==='fijo'&&p?JSON.stringify({lat:+p.lat.toFixed(6),lng:+p.lng.toFixed(6)}):'null');}catch(e){}
   // Si el punto se mueve de verdad, las mediciones anteriores ya no valen.
-  if(!antes||!p||dist(antes,p)>60){for(const b of buses.values()){b.ruta=[];b.sentido=null;b.minRuta=Infinity;}seleccion=null;ultimaRuta=0;encuadrado=false;}
+  if(!antes||!p||dist(antes,p)>60){for(const b of buses.values()){b.ruta=[];b.sentido=null;b.minRuta=Infinity;}seleccion=null;ultimaRuta=0;}
+  if(!antes||!p||m!==modoAntes||dist(antes,p)>500)encuadrado=false;
   if(mapa&&p&&m==='fijo')mapa.panTo([p.lat,p.lng]);
   pintar();
-  if(abierto&&p&&ultimaRuta===0)pedirRuta().then(pintar);
+  if(abierto&&p&&ultimaRuta===0&&Date.now()-ultimaPeticion>10000)pedirRuta().then(pintar);
 }
 function onYo(pos){
   const primera=!yo;
@@ -274,7 +276,7 @@ async function pedirRuta(){
   const cand=[...buses.values()].filter(b=>ahora-b.visto<60000&&dist(ultima(b),pv)<RADIO)
     .sort((a,b)=>dist(ultima(a),pv)-dist(ultima(b),pv)).slice(0,20);
   if(!cand.length)return;
-  ultimaRuta=ahora;
+  ultimaRuta=ultimaPeticion=ahora;
   const pos=cand.map(ultima);
   const coords=pos.map(h=>h.lng.toFixed(5)+','+h.lat.toFixed(5)).concat(pv.lng.toFixed(5)+','+pv.lat.toFixed(5)).join(';');
   const url=OSRM+'/table/v1/driving/'+coords+'?sources='+cand.map((x,i)=>i).join(';')+'&destinations='+cand.length+'&annotations=distance,duration';
@@ -344,7 +346,8 @@ function pintar(){
   $('mapa-lienzo').classList.toggle('eligiendo',eligiendo);
   $('lleg-aviso').textContent=eligiendo?'Toca el mapa donde esperas el ómnibus.':(modo==='fijo'&&punto?'Punto elegido en el mapa (puedes arrastrarlo).':'');
 
-  const vs=[...buses.values()];
+  // Los que ya no salen en las últimas respuestas (fin de servicio, sin señal) no se muestran.
+  const vs=[...buses.values()].filter(b=>b.visto>=ultimaBus-60000);
   if(punto)vs.forEach(evaluar);
   // Mapa
   if(mapa){
@@ -414,7 +417,7 @@ async function elegirBus(id){
 async function ciclo(){
   if(!abierto||document.hidden)return;
   await pedirBuses();
-  if(punto&&Date.now()-ultimaRuta>=CADA_RUTA-2000)await pedirRuta();
+  if(punto&&Date.now()-ultimaRuta>=CADA_RUTA-2000&&Date.now()-ultimaPeticion>10000)await pedirRuta();
   pintar();
 }
 async function abrir(){
