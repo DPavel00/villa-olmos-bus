@@ -273,8 +273,8 @@ async function pedirRuta(){
   const ahora=Date.now(),pv=punto;
   const cand=[...buses.values()].filter(b=>ahora-b.visto<60000&&dist(ultima(b),pv)<RADIO)
     .sort((a,b)=>dist(ultima(a),pv)-dist(ultima(b),pv)).slice(0,20);
-  ultimaRuta=ahora;
   if(!cand.length)return;
+  ultimaRuta=ahora;
   const pos=cand.map(ultima);
   const coords=pos.map(h=>h.lng.toFixed(5)+','+h.lat.toFixed(5)).concat(pv.lng.toFixed(5)+','+pv.lat.toFixed(5)).join(';');
   const url=OSRM+'/table/v1/driving/'+coords+'?sources='+cand.map((x,i)=>i).join(';')+'&destinations='+cand.length+'&annotations=distance,duration';
@@ -292,11 +292,16 @@ async function pedirRuta(){
   }catch(e){errorRuta='Carretera: sin datos ('+(e.name==='AbortError'?'no responde':e.message)+')';}
   finally{pidiendoRuta=false;}
 }
-// Variación de distancia entre la última medición y otra de 25 s a 4 min antes.
+// Variación de distancia entre la última medición y la anterior de al menos 25 s antes;
+// si casi no ha cambiado (p. ej. parado en una parada), se compara con la más antigua de los últimos 4 min.
 function tendencia(s){
   const u=s[s.length-1];if(!u)return null;
-  for(let i=s.length-2;i>=0;i--)if(u.t-s[i].t>=25000)return u.t-s[i].t<=240000?u.d-s[i].d:null;
-  return null;
+  let corta=null,larga=null;
+  for(let i=s.length-2;i>=0;i--){
+    const dt=u.t-s[i].t;if(dt>240000)break;
+    if(dt>=25000){if(corta===null)corta=u.d-s[i].d;larga=u.d-s[i].d;}
+  }
+  return corta!==null&&Math.abs(corta)<UMBRAL&&larga!==null?larga:corta;
 }
 function evaluar(b){
   const ahora=Date.now(),u=ultima(b);
