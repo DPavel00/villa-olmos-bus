@@ -177,8 +177,9 @@ const CADA_BUS=15000;      // cada cuánto se piden las posiciones
 const CADA_RUTA=30000;     // cada cuánto se calcula la distancia por carretera (servidor gratuito: uso ligero)
 const UMBRAL=80;           // metros de acercamiento o alejamiento para decidir el sentido
 const RADIO=30000;         // solo se miran ómnibus a menos de 30 km en línea recta
-// Tiempo del ómnibus = tiempo en coche de OSRM × K. Medido el 17/12/2026 (9:02–9:11) con 137 tramos de
-// 2,5 a 7 min de ómnibus de COPSA y Rutas del Norte en Canelones: mediana 1,75; la mitad central, entre 1,45 y 2,3.
+// Tiempo del ómnibus = tiempo en coche de OSRM × K. Medido el 17/12/2026 (9:02–9:11) con ómnibus de COPSA y
+// Rutas del Norte en Canelones: 91 tramos de 2,5–3,7 min (mediana 1,75; mitad central 1,42–2,18) y
+// 46 de 4,7–7 min (mediana 1,79; mitad central 1,48–2,37). Ver LEEME.
 const K_BAJO=1.45, K_ALTO=2.3;
 const $=id=>document.getElementById(id);
 
