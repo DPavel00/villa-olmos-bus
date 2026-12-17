@@ -183,7 +183,7 @@ const $=id=>document.getElementById(id);
 
 let mapa=null, capaBuses=null, marcaPunto=null, marcaYo=null, circuloYo=null, trazo=null;
 let abierto=false, vigia=null, reloj=null, pidiendoBus=false, pidiendoRuta=false, eligiendo=false;
-let yo=null, punto=null, modo='gps', seleccion=null, verAlejan=false;
+let yo=null, punto=null, modo='gps', seleccion=null, verAlejan=false, encuadrado=false;
 let ultimaBus=0, errorBus='', ultimaRuta=0, errorRuta='', errorYo='';
 const buses=new Map();
 
@@ -227,7 +227,7 @@ function fijarPunto(p,m){
   modo=m;punto=p;
   try{localStorage.setItem('vo-punto',m==='fijo'&&p?JSON.stringify({lat:+p.lat.toFixed(6),lng:+p.lng.toFixed(6)}):'null');}catch(e){}
   // Si el punto se mueve de verdad, las mediciones anteriores ya no valen.
-  if(!antes||!p||dist(antes,p)>60){for(const b of buses.values()){b.ruta=[];b.sentido=null;b.minRuta=Infinity;}seleccion=null;ultimaRuta=0;}
+  if(!antes||!p||dist(antes,p)>60){for(const b of buses.values()){b.ruta=[];b.sentido=null;b.minRuta=Infinity;}seleccion=null;ultimaRuta=0;encuadrado=false;}
   if(mapa&&p&&m==='fijo')mapa.panTo([p.lat,p.lng]);
   pintar();
   if(abierto&&p&&ultimaRuta===0)pedirRuta().then(pintar);
@@ -379,13 +379,18 @@ function pintar(){
   h+=vienen.length?vienen.map(b=>fila(b,textoEta(b),false,b.quieto>=60000?'<div class="warn">Sin moverse desde '+hace(b.quieto)+'</div>':''))
     .join(''):'<div class="empty">'+(dudan.length?'Todavía ninguno confirmado.':'Ahora mismo ninguno viene hacia aquí.')+' El horario de arriba indica el próximo previsto.</div>';
   if(dudan.length){
-    h+='<h2>Comprobando si vienen</h2>'+dudan.map(b=>fila(b,'<span class="eta na">'+(b.quieto>=60000?'parado':'…')+'<small>'+(b.quieto>=60000?hace(b.quieto):'esperando')+'</small></span>',true)).join('');
+    h+='<h2>Comprobando si vienen</h2>'+dudan.map(b=>fila(b,'<span class="eta na">'+(b.quieto>=60000?'parado<small>'+hace(b.quieto)+'</small>':'…<small>comprobando</small>')+'</span>',true)).join('');
   }
   if(alejan.length){
     h+='<button class="more" id="lleg-alejan">'+(verAlejan?'Ocultar':'Ver')+' los que se alejan o ya pasaron ('+alejan.length+')</button>';
     if(verAlejan)h+=alejan.map(b=>fila(b,'<span class="eta na">'+(b.paso?'pasó':'se aleja')+'</span>',true)).join('');
   }
   l.innerHTML=h;
+  // La primera vez que hay uno confirmado, el mapa encuadra tu punto y el más próximo.
+  if(mapa&&!encuadrado&&vienen.length&&!seleccion){
+    encuadrado=true;const u=ultima(vienen[0]);
+    mapa.fitBounds([[punto.lat,punto.lng],[u.lat,u.lng]],{padding:[40,40],maxZoom:15});
+  }
 }
 async function elegirBus(id){
   seleccion=id;pintar();
