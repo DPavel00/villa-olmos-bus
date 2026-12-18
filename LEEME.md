@@ -36,8 +36,10 @@ El botón «¿Cuánto falta?» abre un mapa con los ómnibus de Rutas del Norte 
 - **Datos**: posiciones de la Intendencia de Montevideo, que se renuevan cada 10 s aprox. y no traen la hora; si un ómnibus no se mueve, la app avisa «Sin moverse desde hace…». La línea 6 de SATT no envía su posición, así que no aparece.
 - Toca un ómnibus de la lista para ver en el mapa el camino que se ha usado para el cálculo.
 
-### Conectar el servicio de ómnibus (una sola vez)
-La web de la Intendencia no deja que otras páginas lean sus datos, así que pasan por un intermediario gratuito en Cloudflare (carpeta `cloudflare/`).
+### Servicio de ómnibus (intermediario en Cloudflare)
+La web de la Intendencia no deja que otras páginas lean sus datos, así que pasan por un intermediario gratuito en Cloudflare (carpeta `cloudflare/`). Está creado en tu cuenta de Cloudflare con el nombre `bus-villa-olmos` y responde en `https://bus-villa-olmos.u8607541153idgle.workers.dev/` (ya puesta en `index.html`). Solo admite peticiones de la app (`dpavel00.github.io`).
+
+Si hubiera que volver a crearlo:
 1. Crea una cuenta gratuita en https://dash.cloudflare.com/sign-up
 2. Entra en «Workers & Pages», pulsa «Create» y elige la plantilla «Hello World». Ponle de nombre `bus-villa-olmos` y pulsa «Deploy».
 3. Pulsa «Edit code», borra todo, pega el contenido de `cloudflare/worker.js` y vuelve a pulsar «Deploy».
